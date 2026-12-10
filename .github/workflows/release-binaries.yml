@@ -1,0 +1,78 @@
+name: Build release binaries
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install OmniVoice into app venv
+        run: |
+          chmod +x scripts/install-macos.sh scripts/make-macos-app.sh
+          ./scripts/install-macos.sh
+          ./scripts/make-macos-app.sh ${{ github.event.release.tag_name || '0.2.1' }}
+
+      - name: Package .app as zip
+        run: |
+          cd dist
+          zip -r "OmniVoice-macOS-${{ github.event.release.tag_name || '0.2.1' }}.zip" OmniVoice.app
+          cd ..
+
+      - uses: actions/upload-release-asset@v4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: dist/OmniVoice-macOS-*.zip
+          asset_name: OmniVoice-macOS-${{ github.event.release.tag_name || '0.2.1' }}.zip
+          asset_content_type: application/zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install OmniVoice into app venv
+        shell: pwsh
+        run: |
+          ./scripts/install-windows.ps1
+
+      - name: Stage venv for Inno Setup
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist\OmniVoice -Force
+          Copy-Item -Recurse $env:LOCALAPPDATA\OmniVoice\.venv dist\OmniVoice\.venv
+          Copy-Item -Recurse scripts\OmniVoice.iss dist\OmniVoice\
+
+      - name: Install Inno Setup
+        uses: ilammy/setup-innosetup@v3
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          iscc dist\OmniVoice\OmniVoice.iss
+
+      - uses: actions/upload-release-asset@v4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: installer\OmniVoice-Setup-*.exe
+          asset_name: OmniVoice-Setup-${{ github.event.release.tag_name || '0.2.1' }}.exe
+          asset_content_type: application/vnd.microsoft.portable-executable
+
