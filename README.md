@@ -116,43 +116,6 @@ uv sync
 
 > **Tip**: Can use mirror with `uv sync --default-index "https://mirrors.aliyun.com/pypi/simple"`
 
-## Desktop app (macOS / Windows)
-
-Pre-built binaries are attached to each [GitHub release](https://github.com/k2-fsa/OmniVoice/releases).
-
-### macOS
-1. Download `OmniVoice-macOS-<version>.zip` from the latest release.
-2. Unzip and drag `OmniVoice.app` to `/Applications`.
-3. Double-click to open. On first launch it starts a local Gradio UI at `http://127.0.0.1:7860` (or the port shown on screen).
-
-   If the app reports missing dependencies, run once in Terminal:
-   ```bash
-   git clone https://github.com/k2-fsa/OmniVoice.git
-   cd OmniVoice
-   chmod +x scripts/install-macos.sh
-   ./scripts/install-macos.sh
-   chmod +x scripts/make-macos-app.sh
-   ./scripts/make-macos-app.sh
-   ```
-   Then re-drag the rebuilt `OmniVoice.app` to `/Applications`.
-
-   Apple Silicon uses the MPS backend automatically; no CUDA selection needed.
-
-### Windows
-1. Download `OmniVoice-Setup-<version>.exe` from the latest release.
-2. Run it and follow the installer. It creates a Start Menu entry and optional desktop shortcut.
-3. Launch "OmniVoice" from the Start Menu. It opens a local Gradio UI in your default browser.
-
-   The installer picks a CUDA torch wheel if an NVIDIA GPU is detected, otherwise the CPU wheel.
-
-   To build from source:
-   ```powershell
-   git clone https://github.com/k2-fsa/OmniVoice.git
-   cd OmniVoice
-   ./scripts/install-windows.ps1
-   # or force CUDA: ./scripts/install-windows.ps1 -CUDA
-   ```
-
 ---
 
 ## Quick Start

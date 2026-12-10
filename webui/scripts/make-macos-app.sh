@@ -4,12 +4,13 @@ set -euo pipefail
 # Build OmniVoice.app for macOS.
 #
 # Usage: ./scripts/make-macos-app.sh [version]
+# Usage: ./webui/scripts/make-macos-app.sh [version]
 #
 # Produces dist/OmniVoice.app. The bundled launcher lives at
 # Contents/MacOS/omnivoice-launcher and boots the venv installed by
-# scripts/install-macos.sh, then runs `omnivoice-demo` (Gradio UI).
+# webui/scripts/install-macos.sh, then runs `omnivoice-demo` (Gradio UI).
 #
-# First run scripts/install-macos.sh, then this script.
+# First run webui/scripts/install-macos.sh, then this script.
 
 APP_NAME="OmniVoice"
 BUNDLE_ID="ai.k2fsa.omnivoice"
@@ -19,7 +20,7 @@ VENV="$INSTALL_ROOT/.venv"
 APP_DIR="dist/$APP_NAME.app"
 
 if [ ! -x "$VENV/bin/python" ]; then
-  echo "Venv not found at $VENV. Run scripts/install-macos.sh first." >&2
+  echo "Venv not found at $VENV. Run webui/scripts/install-macos.sh first." >&2
   exit 1
 fi
 
@@ -75,14 +76,13 @@ exec "\$VENV/bin/python" -m omnivoice.cli.demo "\$@"
 LAUNCHER
 chmod +x "$APP_DIR/Contents/MacOS/omnivoice-launcher"
 
-# --- placeholder icon (replace with a real .icns for polish) ---
 # --- app icon ---
-if [ -f "scripts/OVStudio.icns" ]; then
-  cp scripts/OVStudio.icns "$APP_DIR/Contents/Resources/OmniVoice.icns"
+if [ -f "webui/scripts/OVStudio.icns" ]; then
+  cp webui/scripts/OVStudio.icns "$APP_DIR/Contents/Resources/OmniVoice.icns"
 else
   printf '' > "$APP_DIR/Contents/Resources/OmniVoice.icns"
 fi
 
 echo "Built $APP_DIR"
 echo "Drag it to /Applications, then double-click to launch."
-echo "Tip: add a real OmniVoice.icns to Contents/Resources/."
+echo "Tip: add a real OmniVoice.icns to Contents/Resources/ (source: webui/scripts/OVStudio.icns)."
