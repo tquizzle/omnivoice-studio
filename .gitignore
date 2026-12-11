@@ -13,3 +13,6 @@ data/
 
 # Docker
 docker-compose.override.yml
+
+# Test output
+test-results/
