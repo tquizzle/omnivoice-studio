@@ -17,7 +17,6 @@ build/
 /.tmp/
 /results/
 /data/
-/webui/data/
 /download
 /local/
 /run*
