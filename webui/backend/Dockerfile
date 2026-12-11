@@ -1,8 +1,8 @@
 # OmniVoice Studio backend image.
 #
-# Build context is the REPO ROOT (see docker-compose.yml), so paths below are
-# relative to the repo root:
-#   docker build -f backend/Dockerfile .
+# Build context is the REPO ROOT (see webui/docker-compose.yml), so paths below
+# are relative to the repo root:
+#   docker build -f webui/backend/Dockerfile .
 #
 # IMPORTANT: Apple Silicon MPS acceleration is NOT available inside Linux Docker
 # containers. For GPU/MPS acceleration on a Mac, run this app as a native Python
@@ -28,14 +28,19 @@ RUN apt-get update \
 
 WORKDIR /app/backend
 
-COPY backend/requirements.txt /app/backend/requirements.txt
+COPY webui/backend/requirements.txt /app/backend/requirements.txt
 RUN pip install --upgrade pip \
     && pip install -r requirements.txt
 
-COPY backend/app /app/backend/app
+# The omnivoice engine comes from this repo, the same source as the native install.
+COPY pyproject.toml README.md LICENSE /app/omnivoice-src/
+COPY omnivoice /app/omnivoice-src/omnivoice
+RUN pip install /app/omnivoice-src
+
+COPY webui/backend/app /app/backend/app
 
 # The FastAPI app serves ../frontend relative to /app/backend, i.e. /app/frontend.
-COPY frontend /app/frontend
+COPY webui/frontend /app/frontend
 
 # Persistent state (voices, outputs, JSON metadata, model cache) lives in /data,
 # which docker-compose mounts from ./data on the host.

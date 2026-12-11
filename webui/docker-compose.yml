@@ -6,14 +6,14 @@
 #
 # Usage:
 #   cp .env.example .env
-#   docker compose up -d
+#   docker compose up -d --build
 #   open http://localhost:8000
 
 services:
   omnivoice-webui:
     build:
-      context: .                      # repo root, so the image can see frontend/
-      dockerfile: backend/Dockerfile
+      context: ..                     # repo root: the image installs omnivoice/ from source
+      dockerfile: webui/backend/Dockerfile
 
     # Settings (OMNIVOICE_MODEL, OMNIVOICE_DEVICE, OMNIVOICE_DTYPE, ...) come from .env
     env_file:
